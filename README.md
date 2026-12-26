@@ -62,7 +62,15 @@ You also add a tag with **your own index number** (for example `@224150L`) to ev
 | **Maven 3.9+** | `mvn -v` | IntelliJ has Maven built in. In VS Code or a terminal you need it installed and on your `PATH` |
 | **Git** | `git --version` | |
 | **MySQL 8** + the **QA Training App jar** | – | The app must be running on `http://localhost:8080` while the tests run |
-| Internet (first run only) | – | Playwright downloads Chromium (about 150 MB) the first time a UI test runs |
+| Internet (first run only) | – | Playwright downloads its browsers (several hundred MB) the first time **any** test runs, API tests included. Install them first, see below |
+
+Install the Playwright browsers once on each laptop, from the project folder. This avoids a timeout during the first test run:
+
+```powershell
+mvn test-compile exec:java "-Dexec.mainClass=com.microsoft.playwright.CLI" "-Dexec.classpathScope=test" "-Dexec.args=install"
+```
+
+If `mvn` is not on your `PATH`, run it from IntelliJ's Terminal with the full path to IntelliJ's bundled `mvn.cmd`.
 
 Start the app before running any test:
 
@@ -328,7 +336,7 @@ public class CatalogSteps {
 | `ctx.api` | Pass to every API client call |
 | `ctx.page()` | The browser page (only in `@ui` scenarios; throws a clear error otherwise) |
 | `ctx.adminToken()` / `ctx.clientToken()` | The token from the Auth steps (throws "not logged in" if the Auth step is missing) |
-| `ctx.lastResponse` | The latest `ApiResult`. Set it in `When`, and the common `Then` steps check it |
+| `ctx.lastResponse` | The latest `ApiResult`. Set it in `When`. Read it with `ctx.lastResponse()`, which gives a clear error if it was never set |
 | `ctx.data` | Pass values between your steps, e.g. `ctx.data.put("plantName", name)` |
 | `ctx.cleanups` | Add an action that deletes what your test created (see 11.6) |
 
@@ -371,6 +379,7 @@ The working example is **Member 6 (`catalog`)**. Copy its pattern:
 | API feature | `src/test/resources/features/api/catalog/catalog.feature` |
 | UI feature | `src/test/resources/features/ui/catalog/catalog.feature` |
 | API client | `src/test/java/lk/uom/qa/api/catalog/CatalogApi.java` |
+| Plant API client (used to create and delete test plants) | `src/test/java/lk/uom/qa/api/plant/PlantApi.java` |
 | Page Object | `src/test/java/lk/uom/qa/pages/catalog/PlantCatalogPage.java` |
 | API steps | `src/test/java/lk/uom/qa/steps/catalog/CatalogSteps.java` |
 | UI steps | `src/test/java/lk/uom/qa/steps/catalog/CatalogUiSteps.java` |
@@ -525,7 +534,7 @@ The app has **no reset endpoint**, and all six of us share the same kind of data
 2. **Register a clean-up right after creating it.** It runs after the scenario, even if the test failed:
    ```java
    long id = created.data().path("id").asLong();
-   ctx.cleanups.add(() -> CatalogApi.deletePlant(ctx.api, ctx.adminToken(), id));
+   ctx.cleanups.add(() -> PlantApi.deletePlant(ctx.api, ctx.adminToken(), id));
    ```
    Clean-ups run newest first, so a plant you created after its category is deleted before that category.
 3. **Delete only what your scenario created.** Never "delete everything", because that destroys other members' data.
@@ -634,7 +643,7 @@ git push -u origin feature/<your-index>-<module>
 | `DuplicateStepDefinitionException` | Two methods have the same step sentence. Search (Ctrl + Shift + F) and rename yours |
 | `Scenario is not tagged @ui` | You used `ctx.page()` in a scenario without `@ui` on the feature |
 | `Admin is not logged in` / `Client is not logged in` | Add `Given the admin/client is authenticated with the API` (or the "logged in to the … App" step for UI) before your step |
-| Playwright `Executable doesn't exist` / browser download fails | You need internet on the first UI run. Delete `%USERPROFILE%\AppData\Local\ms-playwright` and run again |
+| Playwright `Executable doesn't exist` / browser download fails | You need internet. Run the install command in section 2. If it still fails, delete `%USERPROFILE%\AppData\Local\ms-playwright` and run it again |
 | UI test can't find an element | Check the `data-testid` with F12 → Elements. Run with `-Dheadless=false` to watch it |
 | IntelliJ shows red imports | Maven tool window → **Reload All Maven Projects** |
 | Old results in the Allure report | Use `mvn clean test`, not `mvn test` |

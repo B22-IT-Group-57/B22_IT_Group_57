@@ -32,6 +32,10 @@ public class TestContext {
         return require(clientToken, "Client is not logged in");
     }
 
+    public ApiResult lastResponse() {
+        return require(lastResponse, "No API response captured yet");
+    }
+
     private static <T> T require(T value, String message) {
         if (value == null) {
             throw new IllegalStateException(message);

@@ -21,7 +21,7 @@ public class ApplicationHealthSteps {
 
     @Then("the application status should be {string}")
     public void statusShouldBe(String expected) {
-        assertEquals(expected, ctx.lastResponse.data().path("status").asText(),
-                "Response body: " + ctx.lastResponse.body());
+        assertEquals(expected, ctx.lastResponse().data().path("status").asText(),
+                "Response body: " + ctx.lastResponse().body());
     }
 }
