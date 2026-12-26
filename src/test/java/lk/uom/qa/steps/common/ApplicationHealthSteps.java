@@ -1,4 +1,4 @@
-package lk.uom.qa.steps;
+package lk.uom.qa.steps.common;
 
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;

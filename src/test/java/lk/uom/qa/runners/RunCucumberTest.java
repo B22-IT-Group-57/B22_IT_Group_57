@@ -1,4 +1,4 @@
-package lk.uom.qa;
+package lk.uom.qa.runners;
 
 import org.junit.platform.suite.api.*;
 
