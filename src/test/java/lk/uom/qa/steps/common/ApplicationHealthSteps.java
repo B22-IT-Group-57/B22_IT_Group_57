@@ -3,6 +3,7 @@ package lk.uom.qa.steps.common;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import io.cucumber.java.en.Then;
+import lk.uom.qa.config.Config;
 
 import java.io.IOException;
 import java.net.URI;
@@ -20,7 +21,7 @@ public class ApplicationHealthSteps {
     @Given("the application URL is configured")
     public void theApplicationUrlIsConfigured() {
 
-        applicationUrl = System.getProperty("app.baseUrl");
+        applicationUrl = Config.baseUrl();
 
         assertNotNull(applicationUrl,
                 "Application URL has not been configured");
