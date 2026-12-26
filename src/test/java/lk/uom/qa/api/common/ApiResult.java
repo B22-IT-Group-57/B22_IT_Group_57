@@ -16,6 +16,6 @@ public record ApiResult(int status, JsonNode body) {
     }
 
     public String error(String field){
-        return body.path("error").path(field).asText();
+        return body.path("errors").path(field).asText();
     }
 }
