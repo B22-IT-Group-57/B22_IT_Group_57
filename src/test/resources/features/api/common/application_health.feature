@@ -1,6 +1,7 @@
+@api @setup
 Feature: Application Availability
 
-  Scenario: Verify that the application is accessible
-    Given the application URL is configured
-    When I send a request to the application
-    Then the application should respond successfully
+  Scenario: The QA Training App is reachable
+    When I send a health check request
+    Then the response status code should be 200
+    And the application status should be "UP"

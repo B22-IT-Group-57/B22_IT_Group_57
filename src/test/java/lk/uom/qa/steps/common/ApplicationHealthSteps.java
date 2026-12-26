@@ -1,62 +1,27 @@
 package lk.uom.qa.steps.common;
 
-import io.cucumber.java.en.Given;
-import io.cucumber.java.en.When;
 import io.cucumber.java.en.Then;
-import lk.uom.qa.config.Config;
+import io.cucumber.java.en.When;
+import lk.uom.qa.api.common.ApiClient;
+import lk.uom.qa.context.TestContext;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ApplicationHealthSteps {
+    private final TestContext ctx;
 
-    private String applicationUrl;
-    private HttpResponse<String> response;
-
-    @Given("the application URL is configured")
-    public void theApplicationUrlIsConfigured() {
-
-        applicationUrl = Config.baseUrl();
-
-        assertNotNull(applicationUrl,
-                "Application URL has not been configured");
-
-        assertFalse(applicationUrl.isBlank(),
-                "Application URL cannot be empty");
+    public ApplicationHealthSteps(TestContext ctx) {
+        this.ctx = ctx;
     }
 
-    @When("I send a request to the application")
-    public void iSendARequestToTheApplication()
-            throws IOException, InterruptedException {
-
-        HttpClient client = HttpClient.newHttpClient();
-
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(applicationUrl + "/api/health"))
-                .GET()
-                .build();
-
-        response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString()
-        );
+    @When("I send a health check request")
+    public void sendHealthCheck() {
+        ctx.lastResponse = ApiClient.send(ctx.api, "GET", "/api/health", null, null, null);
     }
 
-    @Then("the application should respond successfully")
-    public void theApplicationShouldRespondSuccessfully() {
-
-        assertNotNull(response, "No HTTP response received");
-
-        assertTrue(
-                response.statusCode() >= 200 &&
-                        response.statusCode() < 300,
-                "Application returned HTTP status: "
-                        + response.statusCode()
-        );
+    @Then("the application status should be {string}")
+    public void statusShouldBe(String expected) {
+        assertEquals(expected, ctx.lastResponse.data().path("status").asText(),
+                "Response body: " + ctx.lastResponse.body());
     }
 }
