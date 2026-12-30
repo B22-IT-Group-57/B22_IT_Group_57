@@ -41,3 +41,4 @@ build/
 .idea/
 allure-results/
 *.local.properties
+.allure/
