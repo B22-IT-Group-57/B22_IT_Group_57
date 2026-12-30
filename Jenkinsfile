@@ -1,4 +1,6 @@
 // Jenkins pipeline
+pipeline {
+  agent any
 
   tools {
     jdk 'jdk21'
