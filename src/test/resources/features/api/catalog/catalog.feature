@@ -11,6 +11,7 @@ Feature: Plant catalog API
   @catalog @224150L @TC_M6_API_01
   Scenario: A guest gets the catalog with the default paging and sort
     Given at least 13 plants exist in the catalog
+    # The plant list has more than one page. 4.8,7.3
     When a guest opens the plant catalog without any options
     Then the response status code should be 200
     And the response should be successful with message "Plants retrieved successfully"
