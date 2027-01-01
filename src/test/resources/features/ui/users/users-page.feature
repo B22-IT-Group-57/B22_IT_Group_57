@@ -69,3 +69,14 @@ Feature: Admin Users page
     When the admin opens the Users page
     And the admin clicks Deactivate for the new client user
     Then the deactivation prompt should ask about the new client user with Cancel and Deactivate buttons
+
+  @users @224136B @TC_M4_UI_09
+  Scenario: The status changes to Inactive and the message User deactivated successfully is shown when admin confirms
+    Given the admin is logged in to the Admin App
+    And a new client user is registered
+    When the admin opens the Users page
+    And the admin clicks Deactivate for the new client user
+    And the admin confirms the deactivation
+    Then the page should show the message "User deactivated successfully."
+    And the new client user should be shown as Inactive with an Activate action
+    And the users list should show the new client user as "INACTIVE"

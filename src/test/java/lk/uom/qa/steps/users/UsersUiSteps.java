@@ -80,7 +80,25 @@ public class UsersUiSteps {
         usersPage().clickDeactivate(TestClients.get(ctx, "client").username());
     }
 
+    @When("the admin confirms the deactivation")
+    public void confirmDeactivation() {
+        new ConfirmDialog(ctx.page()).confirmButton().click();
+    }
+
     // ---------- Then ----------
+
+    @Then("the page should show the message {string}")
+    public void pageShowsMessage(String message) {
+        assertThat(usersPage().alert()).hasText(message);
+    }
+
+    @Then("the new client user should be shown as Inactive with an Activate action")
+    public void newUserShownInactive() {
+        String username = TestClients.get(ctx, "client").username();
+        assertThat(usersPage().statusBadge(username)).hasText("Inactive");
+        assertThat(usersPage().row(username).locator(".btn-activate")).isVisible();
+        assertThat(usersPage().row(username).locator(".btn-deactivate")).hasCount(0);
+    }
 
     @Then("the deactivation prompt should ask about the new client user with Cancel and Deactivate buttons")
     public void deactivationPrompt() {

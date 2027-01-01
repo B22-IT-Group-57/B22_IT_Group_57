@@ -40,6 +40,11 @@ public class UsersPage {
                 () -> statusFilter().selectOption(new SelectOption().setLabel(label)));
     }
 
+    /** The green or red message bar at the top of the page (for example "User deactivated successfully."). */
+    public Locator alert() {
+        return page.getByTestId("page-alert");
+    }
+
     /** Clicks the Deactivate button in the row of this user. The confirmation pop-up opens. */
     public void clickDeactivate(String username) {
         deactivateButton(username).click();
