@@ -20,6 +20,16 @@ public class DashboardPage {
         return page.getByTestId("dashboard-low-stock");
     }
 
+    /** Sales card: number of sales. */
+    public Locator totalSales() {
+        return page.getByTestId("dashboard-total-sales");
+    }
+
+    /** Sales card: money from all sales. */
+    public Locator totalRevenue() {
+        return page.getByTestId("dashboard-total-revenue");
+    }
+
     /** Client Users card: all client accounts. */
     public Locator totalUsers() {
         return page.getByTestId("dashboard-total-users");

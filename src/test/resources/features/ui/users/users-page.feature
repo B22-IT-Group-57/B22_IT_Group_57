@@ -133,3 +133,11 @@ Feature: Admin Users page
     And plants with a quantity of 0, 4 and 5 have been added
     And the admin opens the Dashboard
     Then the Low stock count should be 2 higher, counting the plants with 0 and 4 but not the one with 5
+
+  @users @224136B @TC_M4_UI_15
+  Scenario: The Total sales and Total revenue on the Dashboard match the sales list
+    Given the admin is authenticated with the API
+    And the admin is logged in to the Admin App
+    When the admin has sold 2 units of a new plant priced 25.50
+    And the admin opens the Dashboard
+    Then the Dashboard Total sales and Total revenue should match the sales list, with the revenue shown to two decimals

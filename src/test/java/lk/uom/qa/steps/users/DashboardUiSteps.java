@@ -7,7 +7,16 @@ import lk.uom.qa.context.TestContext;
 import lk.uom.qa.pages.users.DashboardPage;
 import lk.uom.qa.pages.users.UsersPage;
 import lk.uom.qa.support.catalog.CatalogData;
+import lk.uom.qa.support.sales.SalesData;
+import lk.uom.qa.support.sales.TestPlant;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import lk.uom.qa.api.common.ApiResult;
+import lk.uom.qa.api.users.DashboardApi;
+
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -19,13 +28,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class DashboardUiSteps {
     /** The page writes counts with thousands separators, e.g. "1,234". */
     private static final NumberFormat COUNT = NumberFormat.getIntegerInstance(Locale.US);
+    private static final int PAGE_SIZE = 100;   // the largest page size the API allows
 
     private final TestContext ctx;
     private final CatalogData plants;   // creates test plants and removes them after the scenario
+    private final SalesData sales;      // records a sale of such a plant
 
-    public DashboardUiSteps(TestContext ctx, CatalogData plants) {
+    public DashboardUiSteps(TestContext ctx, CatalogData plants, SalesData sales) {
         this.ctx = ctx;
         this.plants = plants;
+        this.sales = sales;
     }
 
     private DashboardPage dashboard() {
@@ -65,6 +77,12 @@ public class DashboardUiSteps {
         plants.createPlant("Five", 5, 10.00);
     }
 
+    @When("the admin has sold 2 units of a new plant priced 25.50")
+    public void adminSoldTwoUnits() {
+        CatalogData.Plant plant = plants.createPlant("Sold", 10, 25.50);
+        sales.sellAsAdmin(new TestPlant(plant.id(), plant.name()), 2);
+    }
+
     @When("the admin notes how many users the Users page shows for the filters All, Active and Inactive")
     public void noteUsersPageCounts() {
         UsersPage users = new UsersPage(ctx.page());
@@ -102,6 +120,29 @@ public class DashboardUiSteps {
     public void lowStockCountsBelowFive() {
         int before = (int) ctx.data.get("dashboard.lowStock");
         assertThat(dashboard().lowStock()).hasText(COUNT.format(before + 2));
+    }
+
+    @Then("the Dashboard Total sales and Total revenue should match the sales list, with the revenue shown to two decimals")
+    public void salesMatchSalesList() {
+        int count = 0;
+        BigDecimal revenue = BigDecimal.ZERO;
+
+        int page = 1;
+        int totalPages;
+        do {
+            ApiResult result = DashboardApi.sales(ctx.api, ctx.adminToken(), page, PAGE_SIZE);
+            assertEquals(200, result.status(), "Response body: " + result.body());
+            for (JsonNode sale : result.data().path("content")) {
+                count++;
+                revenue = revenue.add(sale.path("totalPrice").decimalValue());
+            }
+            totalPages = result.data().path("totalPages").asInt();
+            page++;
+        } while (page <= totalPages);
+
+        assertThat(dashboard().totalSales()).hasText(COUNT.format(count));
+        assertThat(dashboard().totalRevenue()).hasText(new DecimalFormat("#,##0.00", DecimalFormatSymbols.getInstance(Locale.US))
+                .format(revenue));
     }
 
     /** "1,234" -> 1234 */
