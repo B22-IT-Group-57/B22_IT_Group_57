@@ -80,3 +80,14 @@ Feature: Admin Users page
     Then the page should show the message "User deactivated successfully."
     And the new client user should be shown as Inactive with an Activate action
     And the users list should show the new client user as "INACTIVE"
+
+  @users @224136B @TC_M4_UI_10
+  Scenario: The user stays Active and no message is shown when admin cancels the deactivation
+    Given the admin is logged in to the Admin App
+    And a new client user is registered
+    When the admin opens the Users page
+    And the admin clicks Deactivate for the new client user
+    And the admin cancels the deactivation
+    Then the prompt should close and no message should be shown
+    And the new client user should still be shown as Active with a Deactivate action
+    And the users list should show the new client user as "ACTIVE"

@@ -85,7 +85,26 @@ public class UsersUiSteps {
         new ConfirmDialog(ctx.page()).confirmButton().click();
     }
 
+    @When("the admin cancels the deactivation")
+    public void cancelDeactivation() {
+        new ConfirmDialog(ctx.page()).cancelButton().click();
+    }
+
     // ---------- Then ----------
+
+    @Then("the prompt should close and no message should be shown")
+    public void promptClosedNoMessage() {
+        assertThat(new ConfirmDialog(ctx.page()).dialog()).isHidden();
+        assertThat(usersPage().alert()).not().isVisible();
+    }
+
+    @Then("the new client user should still be shown as Active with a Deactivate action")
+    public void newUserStillActive() {
+        String username = TestClients.get(ctx, "client").username();
+        assertThat(usersPage().statusBadge(username)).hasText("Active");
+        assertThat(usersPage().deactivateButton(username)).isVisible();
+        assertThat(usersPage().row(username).locator(".btn-activate")).hasCount(0);
+    }
 
     @Then("the page should show the message {string}")
     public void pageShowsMessage(String message) {
