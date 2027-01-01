@@ -44,3 +44,10 @@ Feature: Admin Users page
     Then every user on the page should contain "use" in the username or email
     And the new client user should be shown in the search result
     And the admin account should not be listed on the Users page
+
+  @users @224136B @TC_M4_UI_06
+  Scenario: The message No users found is shown when the search text matches no user
+    Given the admin is logged in to the Admin App
+    When the admin opens the Users page
+    And the admin searches the Users page for "zzzzzz"
+    Then the message "No users found" should be shown instead of the users

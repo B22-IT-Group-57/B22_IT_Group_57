@@ -83,6 +83,12 @@ public class UsersUiSteps {
         }
     }
 
+    @Then("the message {string} should be shown instead of the users")
+    public void noUsersMessage(String message) {
+        assertThat(usersPage().emptyMessage()).hasText(message);
+        assertThat(usersPage().rows()).hasCount(0);
+    }
+
     @Then("the new client user should be shown in the search result")
     public void newUserInResult() {
         assertThat(usersPage().usernameCell(TestClients.get(ctx, "client").username())).hasCount(1);

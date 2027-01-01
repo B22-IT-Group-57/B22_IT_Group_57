@@ -28,6 +28,11 @@ public class UsersPage {
                 () -> page.getByTestId("user-search-button").click());
     }
 
+    /** The "No users found" row that replaces the list when nothing matches. */
+    public Locator emptyMessage() {
+        return page.getByTestId("users-empty");
+    }
+
     /** The column titles in the table header. */
     public Locator headers() {
         return table.locator("thead th");
