@@ -18,4 +18,8 @@ public final class CatalogApi {
         return ApiClient.send(api, "GET", "/api/client/public/plants", null, null,
                 Map.of("search", text));
     }
+
+    public static ApiResult purchase(APIRequestContext api, String token, Object body) {
+        return ApiClient.send(api, "POST", "/api/client/purchases", token, body, null);
+    }
 }
