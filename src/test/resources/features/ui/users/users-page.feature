@@ -123,3 +123,13 @@ Feature: Admin Users page
     When the admin has deactivated the new client user
     And the admin opens the Dashboard
     Then the Dashboard should show one less Active user, one more Inactive user and the same Total
+
+  @users @224136B @TC_M4_UI_14
+  Scenario: The Low stock count on the Dashboard counts plants with a quantity below 5
+    Given the admin is authenticated with the API
+    And the admin is logged in to the Admin App
+    When the admin opens the Dashboard
+    And the admin notes the Low stock count shown on the Dashboard
+    And plants with a quantity of 0, 4 and 5 have been added
+    And the admin opens the Dashboard
+    Then the Low stock count should be 2 higher, counting the plants with 0 and 4 but not the one with 5

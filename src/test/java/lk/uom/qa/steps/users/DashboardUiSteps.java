@@ -6,6 +6,7 @@ import io.cucumber.java.en.When;
 import lk.uom.qa.context.TestContext;
 import lk.uom.qa.pages.users.DashboardPage;
 import lk.uom.qa.pages.users.UsersPage;
+import lk.uom.qa.support.catalog.CatalogData;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -20,9 +21,11 @@ public class DashboardUiSteps {
     private static final NumberFormat COUNT = NumberFormat.getIntegerInstance(Locale.US);
 
     private final TestContext ctx;
+    private final CatalogData plants;   // creates test plants and removes them after the scenario
 
-    public DashboardUiSteps(TestContext ctx) {
+    public DashboardUiSteps(TestContext ctx, CatalogData plants) {
         this.ctx = ctx;
+        this.plants = plants;
     }
 
     private DashboardPage dashboard() {
@@ -47,6 +50,19 @@ public class DashboardUiSteps {
         ctx.data.put("dashboard.total", shown(dashboard().totalUsers()));
         ctx.data.put("dashboard.active", shown(dashboard().activeUsers()));
         ctx.data.put("dashboard.inactive", shown(dashboard().inactiveUsers()));
+    }
+
+    @When("the admin notes the Low stock count shown on the Dashboard")
+    public void noteLowStock() {
+        assertThat(dashboard().lowStock()).hasText(Pattern.compile("[\\d,]+"));
+        ctx.data.put("dashboard.lowStock", shown(dashboard().lowStock()));
+    }
+
+    @When("plants with a quantity of 0, 4 and 5 have been added")
+    public void addPlantsAroundTheLimit() {
+        plants.createPlant("Zero", 0, 10.00);
+        plants.createPlant("Four", 4, 10.00);
+        plants.createPlant("Five", 5, 10.00);
     }
 
     @When("the admin notes how many users the Users page shows for the filters All, Active and Inactive")
@@ -80,6 +96,12 @@ public class DashboardUiSteps {
         assertThat(dashboard().activeUsers()).hasText(COUNT.format(active - 1));
         assertThat(dashboard().inactiveUsers()).hasText(COUNT.format(inactive + 1));
         assertThat(dashboard().totalUsers()).hasText(COUNT.format(total));
+    }
+
+    @Then("the Low stock count should be 2 higher, counting the plants with 0 and 4 but not the one with 5")
+    public void lowStockCountsBelowFive() {
+        int before = (int) ctx.data.get("dashboard.lowStock");
+        assertThat(dashboard().lowStock()).hasText(COUNT.format(before + 2));
     }
 
     /** "1,234" -> 1234 */

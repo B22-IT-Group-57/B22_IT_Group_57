@@ -15,6 +15,11 @@ public class DashboardPage {
         page.navigate("/admin/dashboard");
     }
 
+    /** Plants card: plants with a quantity below 5. */
+    public Locator lowStock() {
+        return page.getByTestId("dashboard-low-stock");
+    }
+
     /** Client Users card: all client accounts. */
     public Locator totalUsers() {
         return page.getByTestId("dashboard-total-users");
