@@ -41,7 +41,7 @@ Feature: Admin sales API
     Given the client is authenticated with the API
     And a plant priced at "30.00" with stock 5 is available for sale
     And the admin has sold 1 of that plant
-    And the client has bought 2 of that plant
+    And the client has purchased 2 of that plant
     When the admin requests the sales list for customer type "ADMIN"
     Then the response status code should be 200
     And the response should be successful with message "Sales retrieved successfully"
@@ -55,7 +55,7 @@ Feature: Admin sales API
     Then the response status code should be 201
     And the response should be successful with message "Sale completed successfully"
     And the sale should show quantity 1, total price "30.00" and customer "Admin"
-    And the stock of that plant should be 4
+    And the remaining stock of that plant should be 4
 
   @sales @224082E
   Scenario Outline: Admin cannot sell an invalid quantity
@@ -65,7 +65,7 @@ Feature: Admin sales API
     And the response should fail with message "Validation failed"
     And the response error for "quantity" should be "<message>"
     And no sale should be recorded for that plant
-    And the stock of that plant should be 5
+    And the remaining stock of that plant should be 5
 
     @TC_M3_API_07
     Examples: zero, just below the minimum
@@ -84,7 +84,7 @@ Feature: Admin sales API
     Then the response status code should be 201
     And the response should be successful with message "Sale completed successfully"
     And the sale should show quantity 8, total price "40.00" and customer "Admin"
-    And the stock of that plant should be 0
+    And the remaining stock of that plant should be 0
     And that plant should not be in the in-stock plant list
 
   @sales @224082E @TC_M3_API_10
@@ -103,7 +103,7 @@ Feature: Admin sales API
     Then the response status code should be 409
     And the response should fail with message "This plant is out of stock"
     And no sale should be recorded for that plant
-    And the stock of that plant should be 0
+    And the remaining stock of that plant should be 0
 
   # Related test case: TC_M3_API_08. SRS v2.2 section 4.6: a malformed request body returns 400.
   @sales @224082E @bug @BUG_014
@@ -112,7 +112,7 @@ Feature: Admin sales API
     When the admin sends a sale request for that plant with quantity 3 and quantity 1 in the same body
     Then the response status code should be 400
     And no sale should be recorded for that plant
-    And the stock of that plant should be 2
+    And the remaining stock of that plant should be 2
 
   @sales @224082E @TC_M3_API_12
   Scenario: Deleting a sale returns the sold quantity to stock
@@ -122,7 +122,7 @@ Feature: Admin sales API
     Then the response status code should be 200
     And the response should be successful with message "Sale deleted successfully"
     And no sale should be recorded for that plant
-    And the stock of that plant should be 5
+    And the remaining stock of that plant should be 5
 
   @sales @224082E @TC_M3_API_13
   Scenario: Admin cannot delete a sale that does not exist

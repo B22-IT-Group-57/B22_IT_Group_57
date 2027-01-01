@@ -9,7 +9,7 @@ Feature: Admin sales pages
     Given the client is authenticated with the API
     And a plant priced at "30.00" with stock 5 is available for sale
     And the admin has sold 1 of that plant
-    And the client has bought 2 of that plant
+    And the client has purchased 2 of that plant
     When the admin opens the Sales page
     Then the Sell Plant button is shown
     And the sales table has the columns:
@@ -38,7 +38,7 @@ Feature: Admin sales pages
     Given the client is authenticated with the API
     And a plant priced at "30.00" with stock 5 is available for sale
     And the admin has sold 1 of that plant
-    And the client has bought 2 of that plant
+    And the client has purchased 2 of that plant
     When the admin searches the Sales page for "admin"
     Then only sales with customer "Admin" are listed on the Sales page
     And the admin sale of that plant is listed on the Sales page
@@ -48,7 +48,7 @@ Feature: Admin sales pages
     Given the client is authenticated with the API
     And a plant priced at "30.00" with stock 5 is available for sale
     And the admin has sold 1 of that plant
-    And the client has bought 2 of that plant
+    And the client has purchased 2 of that plant
     And the admin is on the Sales page with the customer type "All"
     When the admin changes the customer type to "Client"
     Then no sales with customer "Admin" are listed on the Sales page
@@ -104,7 +104,7 @@ Feature: Admin sales pages
     When the admin confirms the delete
     Then the message "Sale deleted successfully" is shown on the Sales page
     And no sale should be recorded for that plant
-    And the stock of that plant should be 5
+    And the remaining stock of that plant should be 5
 
   @sales @224082E @TC_M3_UI_10
   Scenario: Admin can open the Sell Plant page from the Sales page
@@ -140,7 +140,7 @@ Feature: Admin sales pages
     When the admin tries to sell 1 of that plant on the Sell Plant page
     Then the message "Sale completed successfully" is shown on the Sales page
     And the Sales page shows a sale of 1 of that plant to "Admin"
-    And the stock of that plant should be 4
+    And the remaining stock of that plant should be 4
 
   @sales @224082E
   Scenario Outline: Admin cannot sell an invalid quantity on the Sell Plant page
@@ -149,7 +149,7 @@ Feature: Admin sales pages
     Then the quantity error "<message>" is shown
     And the admin is on the Sell Plant page
     And no sale should be recorded for that plant
-    And the stock of that plant should be 2
+    And the remaining stock of that plant should be 2
 
     @TC_M3_UI_13
     Examples: zero, just below the minimum

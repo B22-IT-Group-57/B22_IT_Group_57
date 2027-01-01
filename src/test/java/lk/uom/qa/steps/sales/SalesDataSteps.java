@@ -47,7 +47,7 @@ public class SalesDataSteps {
         data.sellAsAdmin(data.otherPlant, 1);
     }
 
-    @Given("the client has bought {int} of that plant")
+    @Given("the client has purchased {int} of that plant")
     public void clientHasBought(int quantity) {
         data.buyAsClient(data.plant, quantity);
     }
@@ -68,7 +68,7 @@ public class SalesDataSteps {
         assertEquals(0, sales.size(), "Sales found: " + sales);
     }
 
-    @Then("the stock of that plant should be {int}")
+    @Then("the remaining stock of that plant should be {int}")
     public void stockShouldBe(int expected) {
         ApiResult plant = PlantApi.getPlant(ctx.api, ctx.adminToken(), data.plant.id());
         assertEquals(200, plant.status(), "Response body: " + plant.body());
