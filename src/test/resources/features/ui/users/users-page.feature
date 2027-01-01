@@ -91,3 +91,14 @@ Feature: Admin Users page
     Then the prompt should close and no message should be shown
     And the new client user should still be shown as Active with a Deactivate action
     And the users list should show the new client user as "ACTIVE"
+
+  @users @224136B @TC_M4_UI_11
+  Scenario: The user becomes Active with no prompt and the message User activated successfully is shown
+    Given the admin is logged in to the Admin App
+    And a new client user is registered and already deactivated
+    When the admin opens the Users page
+    And the admin clicks Activate for the new client user
+    Then the page should show the message "User activated successfully."
+    And no confirmation prompt should have been shown
+    And the new client user should be shown as Active with a Deactivate action
+    And the users list should show the new client user as "ACTIVE"

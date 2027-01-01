@@ -50,6 +50,11 @@ public class UsersPage {
         deactivateButton(username).click();
     }
 
+    /** Clicks the Activate button in the row of this user. Activation has no confirmation pop-up. */
+    public void clickActivate(String username) {
+        row(username).locator(".btn-activate").click();
+    }
+
     /** The Activate buttons of the listed rows. */
     public Locator activateButtons() {
         return rows().locator(".btn-activate");

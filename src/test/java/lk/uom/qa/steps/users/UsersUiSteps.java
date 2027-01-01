@@ -85,6 +85,11 @@ public class UsersUiSteps {
         new ConfirmDialog(ctx.page()).confirmButton().click();
     }
 
+    @When("the admin clicks Activate for the new client user")
+    public void clickActivateForNewUser() {
+        usersPage().clickActivate(TestClients.get(ctx, "client").username());
+    }
+
     @When("the admin cancels the deactivation")
     public void cancelDeactivation() {
         new ConfirmDialog(ctx.page()).cancelButton().click();
@@ -96,6 +101,16 @@ public class UsersUiSteps {
     public void promptClosedNoMessage() {
         assertThat(new ConfirmDialog(ctx.page()).dialog()).isHidden();
         assertThat(usersPage().alert()).not().isVisible();
+    }
+
+    @Then("no confirmation prompt should have been shown")
+    public void noPromptShown() {
+        assertThat(new ConfirmDialog(ctx.page()).dialog()).isHidden();
+    }
+
+    @Then("the new client user should be shown as Active with a Deactivate action")
+    public void newUserNowActive() {
+        newUserStillActive();
     }
 
     @Then("the new client user should still be shown as Active with a Deactivate action")
