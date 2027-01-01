@@ -15,4 +15,8 @@ public final class PlantApi {
     public static ApiResult deletePlant(APIRequestContext api, String token, long id) {
         return ApiClient.send(api, "DELETE", "/api/admin/plants/" + id, token, null, null);
     }
+
+    public static ApiResult getPlant(APIRequestContext api, String token, long id) {
+        return ApiClient.send(api, "GET", "/api/admin/plants/" + id, token, null, null);
+    }
 }
