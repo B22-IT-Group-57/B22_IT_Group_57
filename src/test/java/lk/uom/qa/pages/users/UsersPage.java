@@ -1,16 +1,64 @@
 package lk.uom.qa.pages.users;
 
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 
 /** Admin User Management page (/admin/users). Finds and clicks things; never asserts. */
 public class UsersPage {
     private final Page page;
+    private final Locator table;
 
     public UsersPage(Page page) {
         this.page = page;
+        this.table = page.getByTestId("users-table");
     }
 
     public void open() {
         page.navigate("/admin/users");
+    }
+
+    /** The column titles in the table header. */
+    public Locator headers() {
+        return table.locator("thead th");
+    }
+
+    /** Every user row of the current page. */
+    public Locator rows() {
+        return table.locator("tbody tr[data-id]");
+    }
+
+    /** The row of one user, found by the exact username. */
+    public Locator row(String username) {
+        return rows().filter(new Locator.FilterOptions().setHas(usernameCell(username)));
+    }
+
+    /** The username cell(s) with exactly this text. Zero matches means the user is not listed. */
+    public Locator usernameCell(String username) {
+        return page.locator(".user-username").getByText(username, new Locator.GetByTextOptions().setExact(true));
+    }
+
+    public Locator fullName(String username) {
+        return row(username).locator(".user-fullname");
+    }
+
+    public Locator email(String username) {
+        return row(username).locator(".user-email");
+    }
+
+    public Locator registeredDate(String username) {
+        return row(username).locator(".user-registered");
+    }
+
+    public Locator statusBadge(String username) {
+        return row(username).locator(".user-status .badge");
+    }
+
+    public Locator deactivateButton(String username) {
+        return row(username).locator(".btn-deactivate");
+    }
+
+    /** The highlighted item of the left navigation menu. */
+    public Locator activeMenuItem() {
+        return page.locator("#admin-menu a.nav-link.active");
     }
 }

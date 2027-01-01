@@ -7,3 +7,13 @@ Feature: Admin Users page
   Scenario: A visitor who is not logged in is redirected to the Admin login page
     When a guest opens the Users page
     Then the Admin login page should be shown
+
+  @users @224136B @TC_M4_UI_02
+  Scenario: Admin sees only client accounts with all their details when the Users page is opened
+    Given the admin is logged in to the Admin App
+    And a new client user is registered
+    When the admin opens the Users page
+    Then the Users table should have the columns Username, Full Name, Email, Registered Date, Status and Action
+    And the new client user should be listed with their details, the status Active and a Deactivate action
+    And the admin account should not be listed on the Users page
+    And Users should be highlighted in the navigation menu
