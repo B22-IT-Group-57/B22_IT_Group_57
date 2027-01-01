@@ -34,3 +34,13 @@ Feature: Admin Users page
     When the admin opens the Users page
     Then the Status filter should show All
     And the users should be listed with the newest registration first
+
+  @users @224136B @TC_M4_UI_05
+  Scenario: Admin finds users by a partial, case-insensitive username or email when USE is entered in the search box
+    Given the admin is logged in to the Admin App
+    And a new client user whose username contains "use" is registered
+    When the admin opens the Users page
+    And the admin searches the Users page for "USE"
+    Then every user on the page should contain "use" in the username or email
+    And the new client user should be shown in the search result
+    And the admin account should not be listed on the Users page

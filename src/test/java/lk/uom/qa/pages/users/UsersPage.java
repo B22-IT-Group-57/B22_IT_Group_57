@@ -17,10 +17,15 @@ public class UsersPage {
         page.navigate("/admin/users");
     }
 
-    /** Types the text in the search box and clicks the Search button. */
+    /**
+     * Types the text in the search box and clicks the Search button.
+     * Returns after the server has answered the search, so the rows on the page are the new result.
+     */
     public void search(String text) {
         page.getByTestId("user-search").fill(text);
-        page.getByTestId("user-search-button").click();
+        page.waitForResponse(
+                response -> response.url().contains("/api/admin/users") && response.url().contains("search="),
+                () -> page.getByTestId("user-search-button").click());
     }
 
     /** The column titles in the table header. */
@@ -67,6 +72,13 @@ public class UsersPage {
     @SuppressWarnings("unchecked")
     public java.util.List<String> usernames() {
         return (java.util.List<String>) rows().locator(".user-username")
+                .evaluateAll("cells => cells.map(cell => cell.textContent.trim())");
+    }
+
+    /** The emails of the listed rows, from top to bottom. */
+    @SuppressWarnings("unchecked")
+    public java.util.List<String> emails() {
+        return (java.util.List<String>) rows().locator(".user-email")
                 .evaluateAll("cells => cells.map(cell => cell.textContent.trim())");
     }
 

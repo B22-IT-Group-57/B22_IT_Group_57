@@ -64,7 +64,29 @@ public class UsersUiSteps {
         usersPage().search((String) ctx.data.get("prefix"));
     }
 
+    @When("the admin searches the Users page for {string}")
+    public void searchUsersPage(String text) {
+        usersPage().search(text);
+    }
+
     // ---------- Then ----------
+
+    @Then("every user on the page should contain {string} in the username or email")
+    public void everyRowMatchesSearch(String text) {
+        assertThat(usersPage().rows().first()).isVisible();
+        java.util.List<String> usernames = usersPage().usernames();
+        java.util.List<String> emails = usersPage().emails();
+        for (int i = 0; i < usernames.size(); i++) {
+            String found = (usernames.get(i) + " " + emails.get(i)).toLowerCase();
+            assertTrue(found.contains(text.toLowerCase()),
+                    "'" + text + "' was not found in " + usernames.get(i) + " / " + emails.get(i));
+        }
+    }
+
+    @Then("the new client user should be shown in the search result")
+    public void newUserInResult() {
+        assertThat(usersPage().usernameCell(TestClients.get(ctx, "client").username())).hasCount(1);
+    }
 
     @Then("the Admin login page should be shown")
     public void adminLoginShown() {
