@@ -2,6 +2,7 @@ package lk.uom.qa.support.sales;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import lk.uom.qa.api.catalog.CatalogApi;
+import lk.uom.qa.api.catalog.PurchaseApi;
 import lk.uom.qa.api.common.ApiResult;
 import lk.uom.qa.api.plant.PlantApi;
 import lk.uom.qa.api.sales.SalesApi;
@@ -51,7 +52,7 @@ public class SalesData {
     }
 
     public void buyAsClient(TestPlant bought, int quantity) {
-        expect(201, CatalogApi.purchase(ctx.api, ctx.clientToken(), saleBody(bought, quantity)),
+        expect(201, PurchaseApi.purchase(ctx.api, ctx.clientToken(), saleBody(bought, quantity)),
                 "client purchase");
     }
 

@@ -6,7 +6,9 @@ import lk.uom.qa.api.common.ApiResult;
 
 import java.util.Map;
 
+/** Public Plant Catalog endpoints (no token needed). Sends requests only, never asserts. */
 public final class CatalogApi {
+    private static final String PLANTS = "/api/client/public/plants";
 
     private CatalogApi() { }
 
@@ -14,12 +16,16 @@ public final class CatalogApi {
         return ApiClient.send(api, "GET", "/api/client/public/categories", null, null, null);
     }
 
-    public static ApiResult search(APIRequestContext api, String text) {
-        return ApiClient.send(api, "GET", "/api/client/public/plants", null, null,
-                Map.of("search", text));
+    /** GET the catalog with any query parameters (page, size, sortBy, sortDir, categoryId, search). */
+    public static ApiResult plants(APIRequestContext api, Map<String, String> query) {
+        return ApiClient.send(api, "GET", PLANTS, null, null, query);
     }
 
-    public static ApiResult purchase(APIRequestContext api, String token, Object body) {
-        return ApiClient.send(api, "POST", "/api/client/purchases", token, body, null);
+    public static ApiResult search(APIRequestContext api, String text) {
+        return plants(api, Map.of("search", text));
+    }
+
+    public static ApiResult plantById(APIRequestContext api, long id) {
+        return ApiClient.send(api, "GET", PLANTS + "/" + id, null, null, null);
     }
 }
