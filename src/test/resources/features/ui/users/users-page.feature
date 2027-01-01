@@ -61,3 +61,11 @@ Feature: Admin Users page
     Then only Inactive users should be listed, each with an Activate action
     And the deactivated client user should be in the list
     And the active client user should not be in the list
+
+  @users @224136B @TC_M4_UI_08
+  Scenario: The confirmation prompt Are you sure you want to deactivate is shown when admin clicks Deactivate
+    Given the admin is logged in to the Admin App
+    And a new client user is registered
+    When the admin opens the Users page
+    And the admin clicks Deactivate for the new client user
+    Then the deactivation prompt should ask about the new client user with Cancel and Deactivate buttons

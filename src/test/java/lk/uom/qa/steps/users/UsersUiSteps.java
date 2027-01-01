@@ -5,6 +5,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import lk.uom.qa.context.TestContext;
 import lk.uom.qa.pages.sales.AdminLoginPage;
+import lk.uom.qa.pages.users.ConfirmDialog;
 import lk.uom.qa.pages.users.UsersPage;
 import lk.uom.qa.support.users.ClientUser;
 import lk.uom.qa.support.users.TestClients;
@@ -74,7 +75,24 @@ public class UsersUiSteps {
         usersPage().filterByStatus(status);
     }
 
+    @When("the admin clicks Deactivate for the new client user")
+    public void clickDeactivateForNewUser() {
+        usersPage().clickDeactivate(TestClients.get(ctx, "client").username());
+    }
+
     // ---------- Then ----------
+
+    @Then("the deactivation prompt should ask about the new client user with Cancel and Deactivate buttons")
+    public void deactivationPrompt() {
+        ConfirmDialog dialog = new ConfirmDialog(ctx.page());
+        String username = TestClients.get(ctx, "client").username();
+
+        assertThat(dialog.dialog()).isVisible();
+        assertThat(dialog.title()).hasText("Deactivate user");
+        assertThat(dialog.message()).hasText("Are you sure you want to deactivate " + username + "?");
+        assertThat(dialog.cancelButton()).hasText("Cancel");
+        assertThat(dialog.confirmButton()).hasText("Deactivate");
+    }
 
     @Then("only Inactive users should be listed, each with an Activate action")
     public void onlyInactiveListed() {

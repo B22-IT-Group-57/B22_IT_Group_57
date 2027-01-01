@@ -40,6 +40,11 @@ public class UsersPage {
                 () -> statusFilter().selectOption(new SelectOption().setLabel(label)));
     }
 
+    /** Clicks the Deactivate button in the row of this user. The confirmation pop-up opens. */
+    public void clickDeactivate(String username) {
+        deactivateButton(username).click();
+    }
+
     /** The Activate buttons of the listed rows. */
     public Locator activateButtons() {
         return rows().locator(".btn-activate");
