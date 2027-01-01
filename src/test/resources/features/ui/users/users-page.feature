@@ -26,3 +26,11 @@ Feature: Admin Users page
     And the admin searches the Users page for the shared name prefix
     Then the active client user should show a green Active badge
     And the deactivated client user should show a grey Inactive badge
+
+  @users @224136B @TC_M4_UI_04
+  Scenario: The users are sorted by Registered Date, newest first, and the Status filter is All when the page is first opened
+    Given the admin is logged in to the Admin App
+    And two new client users are registered one after the other
+    When the admin opens the Users page
+    Then the Status filter should show All
+    And the users should be listed with the newest registration first

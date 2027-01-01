@@ -63,6 +63,28 @@ public class UsersPage {
         return row(username).locator(".btn-deactivate");
     }
 
+    /** The usernames of the listed rows, from top to bottom. */
+    @SuppressWarnings("unchecked")
+    public java.util.List<String> usernames() {
+        return (java.util.List<String>) rows().locator(".user-username")
+                .evaluateAll("cells => cells.map(cell => cell.textContent.trim())");
+    }
+
+    /** The Status dropdown (All, Active, Inactive). */
+    public Locator statusFilter() {
+        return page.getByTestId("user-status-filter");
+    }
+
+    /**
+     * The exact registration time (UTC) of every listed user, oldest or newest as they appear.
+     * The page shows only the date, but keeps the full time in the cell's title.
+     */
+    @SuppressWarnings("unchecked")
+    public java.util.List<String> registeredTimes() {
+        return (java.util.List<String>) rows().locator(".user-registered")
+                .evaluateAll("cells => cells.map(cell => cell.title)");
+    }
+
     /** The highlighted item of the left navigation menu. */
     public Locator activeMenuItem() {
         return page.locator("#admin-menu a.nav-link.active");

@@ -22,6 +22,13 @@ public class UsersSetupSteps {
         ctx.data.put("client", TestClients.register(ctx, TestClients.uniqueName("c")));
     }
 
+    /** The second one is the newest, so it must be the first row of a newest-first list. */
+    @Given("two new client users are registered one after the other")
+    public void twoNewClients() {
+        ctx.data.put("olderClient", TestClients.register(ctx, TestClients.uniqueName("o")));
+        ctx.data.put("client", TestClients.register(ctx, TestClients.uniqueName("n")));
+    }
+
     @Given("a new client user whose username contains {string} is registered")
     public void newClientWithText(String text) {
         ctx.data.put("client", TestClients.register(ctx, TestClients.uniqueName(text.toLowerCase())));

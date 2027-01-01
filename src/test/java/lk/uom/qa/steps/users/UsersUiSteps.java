@@ -17,6 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Steps for the Admin Users page. The Then steps hold all the assertions. */
@@ -96,6 +97,30 @@ public class UsersUiSteps {
         // wait until the list has loaded, then check that no row belongs to the admin
         assertThat(usersPage().rows().first()).isVisible();
         assertThat(usersPage().usernameCell("admin")).hasCount(0);
+    }
+
+    @Then("the Status filter should show All")
+    public void statusFilterIsAll() {
+        assertThat(usersPage().statusFilter()).hasValue("ALL");
+    }
+
+    @Then("the users should be listed with the newest registration first")
+    public void newestFirst() {
+        ClientUser newest = TestClients.get(ctx, "client");
+        ClientUser older = TestClients.get(ctx, "olderClient");
+
+        // wait for the list, then read the real registration times from the rows
+        assertThat(usersPage().row(newest.username())).isVisible();
+        java.util.List<String> times = usersPage().registeredTimes();
+        assertTrue(times.size() >= 2, "Need at least two users to check the order: " + times);
+        for (int i = 1; i < times.size(); i++) {
+            assertFalse(Instant.parse(times.get(i - 1)).isBefore(Instant.parse(times.get(i))),
+                    "Row " + (i + 1) + " is newer than the row above it: " + times);
+        }
+
+        java.util.List<String> names = usersPage().usernames();
+        assertTrue(names.indexOf(newest.username()) < names.indexOf(older.username()),
+                "The newer client should be listed above the older one: " + names);
     }
 
     @Then("the active client user should show a green Active badge")
