@@ -5,6 +5,8 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import lk.uom.qa.context.TestContext;
 import lk.uom.qa.pages.sales.AdminLoginPage;
+import lk.uom.qa.pages.catalog.MyPurchasesPage;
+import lk.uom.qa.pages.users.ClientSessionPage;
 import lk.uom.qa.pages.users.ConfirmDialog;
 import lk.uom.qa.pages.users.UsersPage;
 import lk.uom.qa.support.users.ClientUser;
@@ -19,6 +21,7 @@ import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Steps for the Admin Users page. The Then steps hold all the assertions. */
@@ -90,6 +93,11 @@ public class UsersUiSteps {
         usersPage().clickActivate(TestClients.get(ctx, "client").username());
     }
 
+    @When("the deactivated client opens the My Purchases page")
+    public void deactivatedClientOpensMyPurchases() {
+        new MyPurchasesPage(ctx.page()).open();
+    }
+
     @When("the admin cancels the deactivation")
     public void cancelDeactivation() {
         new ConfirmDialog(ctx.page()).cancelButton().click();
@@ -101,6 +109,15 @@ public class UsersUiSteps {
     public void promptClosedNoMessage() {
         assertThat(new ConfirmDialog(ctx.page()).dialog()).isHidden();
         assertThat(usersPage().alert()).not().isVisible();
+    }
+
+    @Then("the client should be logged out and sent to the Client login page with the message {string}")
+    public void clientLoggedOutWithMessage(String message) {
+        ClientSessionPage login = new ClientSessionPage(ctx.page());
+        assertThat(ctx.page()).hasURL(Pattern.compile(".*/client/login.*"));
+        assertThat(login.title()).isVisible();
+        assertThat(login.alert()).hasText(message);
+        assertNull(login.storedLogin(), "The client should no longer be logged in, but a login is still stored");
     }
 
     @Then("no confirmation prompt should have been shown")

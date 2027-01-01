@@ -2,12 +2,18 @@ package lk.uom.qa.steps.users;
 
 import io.cucumber.java.en.Given;
 import lk.uom.qa.api.common.ApiResult;
+import com.fasterxml.jackson.databind.JsonNode;
+import lk.uom.qa.api.common.AuthApi;
 import lk.uom.qa.api.users.ClientAccountApi;
+import lk.uom.qa.pages.users.ClientSessionPage;
+import lk.uom.qa.api.users.UsersApi;
+import lk.uom.qa.config.Config;
 import lk.uom.qa.context.TestContext;
 import lk.uom.qa.support.users.ClientUser;
 import lk.uom.qa.support.users.TestClients;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Given steps of the Users module: they only prepare data. */
 public class UsersSetupSteps {
@@ -62,6 +68,39 @@ public class UsersSetupSteps {
         assertEquals(200, login.status(),
                 "The new client could not log in. Response body: " + login.body());
         ctx.data.put("oldToken", login.data().path("token").asText());
+    }
+
+    /** The seeded client logs in through the API and the browser keeps that login (only once, see the page object). */
+    @Given("the seeded client has logged in to the Client App in the browser")
+    public void seededClientLoggedInOnce() {
+        JsonNode login = AuthApi.clientLogin(ctx.api, Config.clientUsername(), Config.clientPassword());
+        ClientSessionPage page = new ClientSessionPage(ctx.page());
+        page.openAsGuest();
+        page.storeLogin(login);
+    }
+
+    /**
+     * Deactivates the client account that is logged in to the browser, and activates it again after the test.
+     * The seeded client is used because an account registered through the API cannot log in (BUG-017).
+     */
+    @Given("the admin has deactivated the client account that is logged in")
+    public void adminDeactivatedLoggedInClient() {
+        String username = Config.clientUsername();
+        ApiResult found = UsersApi.search(ctx.api, ctx.adminToken(), username);
+        assertEquals(200, found.status(), "Response body: " + found.body());
+
+        long id = -1;
+        for (JsonNode user : found.data().path("content")) {
+            if (username.equalsIgnoreCase(user.path("username").asText())) {
+                id = user.path("id").asLong();
+            }
+        }
+        assertTrue(id > 0, "The client account " + username + " was not found. " + found.body());
+
+        ApiResult result = UsersApi.deactivate(ctx.api, ctx.adminToken(), id);
+        assertEquals(200, result.status(), "Response body: " + result.body());
+        final long userId = id;
+        ctx.cleanups.add(() -> UsersApi.activate(ctx.api, ctx.adminToken(), userId));
     }
 
     @Given("the new client user can open their account with that token")

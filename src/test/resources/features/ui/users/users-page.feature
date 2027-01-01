@@ -102,3 +102,11 @@ Feature: Admin Users page
     And no confirmation prompt should have been shown
     And the new client user should be shown as Active with a Deactivate action
     And the users list should show the new client user as "ACTIVE"
+
+  @users @224136B @TC_M4_UI_12
+  Scenario: A logged-in client is logged out with the inactive message when the admin has deactivated the account
+    Given the admin is authenticated with the API
+    And the seeded client has logged in to the Client App in the browser
+    And the admin has deactivated the client account that is logged in
+    When the deactivated client opens the My Purchases page
+    Then the client should be logged out and sent to the Client login page with the message "Your account is inactive. Please contact support."
