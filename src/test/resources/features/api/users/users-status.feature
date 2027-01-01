@@ -33,7 +33,7 @@ Feature: Activate and deactivate client users API
   @users @224136B @TC_M4_API_10
   Scenario: A client token is rejected with the inactive account message after the client is deactivated
     Given the admin is authenticated with the API
-    And a new client user is registered
+    And the seeded client account is the client user of this test
     And the new client user logs in through the API and keeps the token
     And the new client user can open their account with that token
     And the admin has deactivated the new client user
@@ -63,7 +63,7 @@ Feature: Activate and deactivate client users API
   @users @224136B @TC_M4_API_13
   Scenario: A client token issued before deactivation stays invalid after the client is reactivated
     Given the admin is authenticated with the API
-    And a new client user is registered
+    And the seeded client account is the client user of this test
     And the new client user logs in through the API and keeps the token
     And the admin has deactivated the new client user
     And the admin has reactivated the new client user

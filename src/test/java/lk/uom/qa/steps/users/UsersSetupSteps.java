@@ -13,7 +13,6 @@ import lk.uom.qa.support.users.ClientUser;
 import lk.uom.qa.support.users.TestClients;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Given steps of the Users module: they only prepare data. */
 public class UsersSetupSteps {
@@ -80,26 +79,41 @@ public class UsersSetupSteps {
     }
 
     /**
+     * Uses the seeded client as "the new client user" of a scenario that needs to log in, and
+     * activates it again after the scenario. An account registered through the API cannot log in (BUG-017),
+     * so these scenarios use the seeded client to test what they are about: the effect of deactivation.
+     */
+    @Given("the seeded client account is the client user of this test")
+    public void seededClientIsClientUser() {
+        ClientUser seeded = findSeededClient();
+        ctx.data.put("client", seeded);
+        ctx.cleanups.add(() -> UsersApi.activate(ctx.api, ctx.adminToken(), seeded.id()));
+    }
+
+    /** Finds the seeded client in the users list. Its password is the one given to the tests as CLIENT_PASSWORD. */
+    private ClientUser findSeededClient() {
+        String username = Config.clientUsername();
+        ApiResult found = UsersApi.search(ctx.api, ctx.adminToken(), username);
+        assertEquals(200, found.status(), "Response body: " + found.body());
+        for (JsonNode user : found.data().path("content")) {
+            if (username.equalsIgnoreCase(user.path("username").asText())) {
+                return new ClientUser(user.path("id").asLong(), user.path("username").asText(),
+                        Config.clientPassword(), user.path("fullName").asText(),
+                        user.path("email").asText(), user.path("registeredAt").asText());
+            }
+        }
+        throw new AssertionError("The client account " + username + " was not found. " + found.body());
+    }
+
+    /**
      * Deactivates the client account that is logged in to the browser, and activates it again after the test.
      * The seeded client is used because an account registered through the API cannot log in (BUG-017).
      */
     @Given("the admin has deactivated the client account that is logged in")
     public void adminDeactivatedLoggedInClient() {
-        String username = Config.clientUsername();
-        ApiResult found = UsersApi.search(ctx.api, ctx.adminToken(), username);
-        assertEquals(200, found.status(), "Response body: " + found.body());
-
-        long id = -1;
-        for (JsonNode user : found.data().path("content")) {
-            if (username.equalsIgnoreCase(user.path("username").asText())) {
-                id = user.path("id").asLong();
-            }
-        }
-        assertTrue(id > 0, "The client account " + username + " was not found. " + found.body());
-
-        ApiResult result = UsersApi.deactivate(ctx.api, ctx.adminToken(), id);
+        final long userId = findSeededClient().id();
+        ApiResult result = UsersApi.deactivate(ctx.api, ctx.adminToken(), userId);
         assertEquals(200, result.status(), "Response body: " + result.body());
-        final long userId = id;
         ctx.cleanups.add(() -> UsersApi.activate(ctx.api, ctx.adminToken(), userId));
     }
 
