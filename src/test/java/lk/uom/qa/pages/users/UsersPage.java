@@ -17,6 +17,12 @@ public class UsersPage {
         page.navigate("/admin/users");
     }
 
+    /** Types the text in the search box and clicks the Search button. */
+    public void search(String text) {
+        page.getByTestId("user-search").fill(text);
+        page.getByTestId("user-search-button").click();
+    }
+
     /** The column titles in the table header. */
     public Locator headers() {
         return table.locator("thead th");

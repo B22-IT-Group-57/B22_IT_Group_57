@@ -17,3 +17,12 @@ Feature: Admin Users page
     And the new client user should be listed with their details, the status Active and a Deactivate action
     And the admin account should not be listed on the Users page
     And Users should be highlighted in the navigation menu
+
+  @users @224136B @TC_M4_UI_03
+  Scenario: The Status column shows a green badge for Active users and a grey badge for Inactive users
+    Given the admin is logged in to the Admin App
+    And one deactivated and one active client user share the same name prefix
+    When the admin opens the Users page
+    And the admin searches the Users page for the shared name prefix
+    Then the active client user should show a green Active badge
+    And the deactivated client user should show a grey Inactive badge
