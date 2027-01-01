@@ -2,6 +2,7 @@ package lk.uom.qa.pages.users;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.SelectOption;
 
 /** Admin User Management page (/admin/users). Finds and clicks things; never asserts. */
 public class UsersPage {
@@ -26,6 +27,32 @@ public class UsersPage {
         page.waitForResponse(
                 response -> response.url().contains("/api/admin/users") && response.url().contains("search="),
                 () -> page.getByTestId("user-search-button").click());
+    }
+
+    /**
+     * Picks a status in the dropdown ("All", "Active" or "Inactive"). The page applies it at once,
+     * so this returns after the server has answered.
+     */
+    public void filterByStatus(String label) {
+        String apiValue = label.toUpperCase();
+        page.waitForResponse(
+                response -> response.url().contains("/api/admin/users") && response.url().contains("status=" + apiValue),
+                () -> statusFilter().selectOption(new SelectOption().setLabel(label)));
+    }
+
+    /** The Activate buttons of the listed rows. */
+    public Locator activateButtons() {
+        return rows().locator(".btn-activate");
+    }
+
+    /** The Deactivate buttons of the listed rows. */
+    public Locator deactivateButtons() {
+        return rows().locator(".btn-deactivate");
+    }
+
+    /** The status badges of the listed rows, filtered by the badge class (status-active or status-inactive). */
+    public Locator badges(String statusClass) {
+        return rows().locator(".user-status .badge." + statusClass);
     }
 
     /** The "No users found" row that replaces the list when nothing matches. */

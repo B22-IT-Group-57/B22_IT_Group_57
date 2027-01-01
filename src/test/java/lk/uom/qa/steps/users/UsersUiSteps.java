@@ -69,7 +69,32 @@ public class UsersUiSteps {
         usersPage().search(text);
     }
 
+    @When("the admin sets the Status filter of the Users page to {string}")
+    public void setStatusFilter(String status) {
+        usersPage().filterByStatus(status);
+    }
+
     // ---------- Then ----------
+
+    @Then("only Inactive users should be listed, each with an Activate action")
+    public void onlyInactiveListed() {
+        UsersPage page = usersPage();
+        assertThat(page.rows().first()).isVisible();
+        int listed = page.rows().count();
+        assertThat(page.badges("status-inactive")).hasCount(listed);
+        assertThat(page.activateButtons()).hasCount(listed);
+        assertThat(page.deactivateButtons()).hasCount(0);
+    }
+
+    @Then("the deactivated client user should be in the list")
+    public void inactiveUserInList() {
+        assertThat(usersPage().usernameCell(TestClients.get(ctx, "inactiveClient").username())).hasCount(1);
+    }
+
+    @Then("the active client user should not be in the list")
+    public void activeUserNotInList() {
+        assertThat(usersPage().usernameCell(TestClients.get(ctx, "activeClient").username())).hasCount(0);
+    }
 
     @Then("every user on the page should contain {string} in the username or email")
     public void everyRowMatchesSearch(String text) {

@@ -51,3 +51,13 @@ Feature: Admin Users page
     When the admin opens the Users page
     And the admin searches the Users page for "zzzzzz"
     Then the message "No users found" should be shown instead of the users
+
+  @users @224136B @TC_M4_UI_07
+  Scenario: Admin sees only Inactive users with an Activate action when the Status filter is Inactive
+    Given the admin is logged in to the Admin App
+    And one deactivated and one active client user share the same name prefix
+    When the admin opens the Users page
+    And the admin sets the Status filter of the Users page to "Inactive"
+    Then only Inactive users should be listed, each with an Activate action
+    And the deactivated client user should be in the list
+    And the active client user should not be in the list
