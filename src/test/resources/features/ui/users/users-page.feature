@@ -110,3 +110,16 @@ Feature: Admin Users page
     And the admin has deactivated the client account that is logged in
     When the deactivated client opens the My Purchases page
     Then the client should be logged out and sent to the Client login page with the message "Your account is inactive. Please contact support."
+
+  @users @224136B @TC_M4_UI_13
+  Scenario: The Client Users counts on the Dashboard match the Users page and change after a deactivation
+    Given the admin is authenticated with the API
+    And the admin is logged in to the Admin App
+    And a new client user is registered
+    When the admin opens the Dashboard
+    And the admin notes the Client Users counts shown on the Dashboard
+    And the admin notes how many users the Users page shows for the filters All, Active and Inactive
+    Then the Dashboard Total, Active and Inactive counts should equal what the Users page showed
+    When the admin has deactivated the new client user
+    And the admin opens the Dashboard
+    Then the Dashboard should show one less Active user, one more Inactive user and the same Total

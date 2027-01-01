@@ -2,7 +2,11 @@ package lk.uom.qa.pages.users;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.LoadState;
 import com.microsoft.playwright.options.SelectOption;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Admin User Management page (/admin/users). Finds and clicks things; never asserts. */
 public class UsersPage {
@@ -68,6 +72,18 @@ public class UsersPage {
     /** The status badges of the listed rows, filtered by the badge class (status-active or status-inactive). */
     public Locator badges(String statusClass) {
         return rows().locator(".user-status .badge." + statusClass);
+    }
+
+    /**
+     * How many users the page says there are in all ("Showing 1-10 of 23 users" gives 23).
+     * The line is empty when nothing is listed, which counts as 0.
+     * It waits until the page has finished loading its data before reading.
+     */
+    public int totalShown() {
+        page.waitForLoadState(LoadState.NETWORKIDLE);
+        String line = page.getByTestId("list-summary").textContent().trim();
+        Matcher total = Pattern.compile("of (\\d+) users?$").matcher(line);
+        return total.find() ? Integer.parseInt(total.group(1)) : 0;
     }
 
     /** The "No users found" row that replaces the list when nothing matches. */
