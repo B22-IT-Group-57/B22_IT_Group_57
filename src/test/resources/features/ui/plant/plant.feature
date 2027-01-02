@@ -162,3 +162,17 @@ Feature: Admin plant pages
     Given the admin is logged in to the Admin App
     When the admin opens the edit page of a plant that does not exist
     Then the plant edit page should say "Plant not found"
+
+  # ---------- Extra tests for my bugs (not in the Task 1 document) ----------
+
+  @plant @224216V @extra @bug @BUG_006
+  Scenario: The Low badges on the plant list match the low stock status from the API
+    Given the admin is logged in to the Admin App
+    And an admin plant "Maidenhair Fern" exists with quantity 4
+    And an admin plant "Jade Plant" exists with quantity 5
+    And an admin plant "Boston Fern" exists with quantity 6
+    When the admin opens the plant list page
+    And the admin searches the plant page for the plants of this test
+    Then the plants should be listed in the order "Boston Fern, Jade Plant, Maidenhair Fern"
+    And the API should report "Maidenhair Fern" as low stock, but not "Jade Plant" or "Boston Fern"
+    And only the plant "Maidenhair Fern" should have a Low badge on the plant page

@@ -140,6 +140,16 @@ public class PlantData {
         return result.data();
     }
 
+    /** The plant as the plant list API returns it, which includes lowStock. */
+    public JsonNode listed(Plant plant) {
+        for (JsonNode found : search(plant.name())) {
+            if (found.path("id").asLong() == plant.id()) {
+                return found;
+            }
+        }
+        throw new IllegalStateException("Plant " + plant.name() + " is not in the plant list");
+    }
+
     public int countAll() {
         ApiResult result = PlantApi.listPlants(ctx.api, ctx.adminToken(), null);
         require(200, result, "could not count the plants");
