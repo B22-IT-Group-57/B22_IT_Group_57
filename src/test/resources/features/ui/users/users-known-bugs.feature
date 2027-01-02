@@ -9,3 +9,10 @@ Feature: Known bugs in the Admin Users and Dashboard screens
     When the admin opens the Dashboard
     And the admin clicks View users on the Dashboard
     Then the admin should be taken to the Users page
+
+  # The app is called QA Training App, so the header must not read "Traning".
+  @users @224136B @extra @bug @BUG_016
+  Scenario: The Admin header shows the app name spelled correctly
+    Given the admin is logged in to the Admin App
+    When the admin opens the Dashboard
+    Then the Admin header should show the app name "QA Training App" with no spelling mistake

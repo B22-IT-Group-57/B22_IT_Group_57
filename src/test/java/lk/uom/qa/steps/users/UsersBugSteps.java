@@ -30,6 +30,12 @@ public class UsersBugSteps {
 
     // ---------- Then ----------
 
+    @Then("the Admin header should show the app name {string} with no spelling mistake")
+    public void headerShowsAppName(String name) {
+        assertThat(dashboard().headerBrand()).containsText(name);
+        assertThat(dashboard().headerBrand()).not().containsText("Traning");
+    }
+
     @Then("the admin should be taken to the Users page")
     public void takenToUsersPage() {
         assertThat(ctx.page()).hasURL(Pattern.compile("/admin/users/?$"));
