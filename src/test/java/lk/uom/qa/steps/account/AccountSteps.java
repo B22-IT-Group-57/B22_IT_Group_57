@@ -14,6 +14,7 @@ import lk.uom.qa.support.common.Payloads;
 
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -132,8 +133,10 @@ public class AccountSteps {
 
     @Given("the registered client is logged in")
     public void registeredClientLogsIn() {
-        ctx.clientToken = AuthApi.clientLogin(ctx.api, username(), account().path("password").asText())
-                .path("token").asText();
+        JsonNode login = assertDoesNotThrow(
+                () -> AuthApi.clientLogin(ctx.api, username(), account().path("password").asText()),
+                "The registered client should be able to log in");
+        ctx.clientToken = login.path("token").asText();
     }
 
     @Given("the admin has deactivated the registered client")
