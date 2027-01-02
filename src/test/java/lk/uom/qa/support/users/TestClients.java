@@ -31,7 +31,9 @@ public final class TestClients {
 
         ApiResult result = ClientAccountApi.register(ctx.api, body);
         mustBe(201, result, "register " + username);
-        return new ClientUser(result.data().path("id").asLong(), username, body.path("password").asText());
+        return new ClientUser(result.data().path("id").asLong(), username, body.path("password").asText(),
+                result.data().path("fullName").asText(), result.data().path("email").asText(),
+                result.data().path("registeredAt").asText());
     }
 
     public static void deactivate(TestContext ctx, ClientUser user) {
