@@ -8,8 +8,8 @@ pipeline {
   }
 
   parameters {
-    string(name: 'TAGS', defaultValue: 'not @bug',
-           description: 'Cucumber tags to run, e.g. "not @bug" (default), "@bug", "@catalog"')
+    string(name: 'TAGS', defaultValue: '',
+           description: 'Cucumber tags to run, e.g. "@catalog", "@bug", "not @bug". Leave empty to run every test (default)')
   }
 
   options {
@@ -45,13 +45,16 @@ pipeline {
     stage('Run tests') {
       steps {
         script {
-          def tags = params.TAGS ?: 'not @bug'
-          def cmd  = "mvn -B clean test -Dheadless=true \"-Dcucumber.filter.tags=${tags}\""
+          def tags = (params.TAGS ?: '').trim()
+          def cmd  = 'mvn -B clean test -Dheadless=true'
+          if (tags) {
+            cmd += " \"-Dcucumber.filter.tags=${tags}\""
+          }
           if (tags.contains('@bug') && !tags.contains('not @bug')) {
             // Known-bug tests fail on purpose: show the build yellow, not red
             catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') { bat cmd }
           } else {
-            bat cmd     // any failing test makes the build red and the PR check ❌
+            bat cmd     // any failing test makes the build red and the PR check
           }
         }
       }

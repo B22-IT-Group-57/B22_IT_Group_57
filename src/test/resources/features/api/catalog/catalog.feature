@@ -6,7 +6,7 @@ Feature: Plant catalog API
   Background:
     Given the admin is authenticated with the API
 
-  # ---------- Test cases from the Task 1 document ----------
+  #Test cases from the Task 1 document
 
   @catalog @224150L @TC_M6_API_01
   Scenario: A guest gets the catalog with the default paging and sort
@@ -28,6 +28,7 @@ Feature: Plant catalog API
     And the catalog should contain exactly the plants of that main category's sub-categories
 
   @catalog @224150L @TC_M6_API_03
+  # Cucumber data tables
   Scenario: Sorting by price from high to low keeps plants with equal prices in ID order
     Given the following plants exist in the catalog:
       | name  | stock | price |
@@ -39,9 +40,11 @@ Feature: Plant catalog API
     And the catalog prices should go from highest to lowest
     And the plants priced 15.37 should be in ascending ID order
 
+  # Scenario Outline works as a template of individual scenarios
   @catalog @224150L
   Scenario Outline: Plant details show the exact stock only when the stock is below 5
     Given a plant with stock <stock> exists in the catalog
+    # Cucumber replaces placeholders with actual values from the Examples table.
     When a guest opens the details of that plant
     Then the response status code should be 200
     And the response should be successful with message "Plant retrieved successfully"
@@ -65,7 +68,7 @@ Feature: Plant catalog API
     Then the response status code should be 404
     And the response should fail with message "Plant not found"
 
-  # ---------- Extra tests for my bugs (not in the Task 1 document) ----------
+  # Bugs Task 3
 
   @catalog @224150L @extra @bug @BUG_027
   Scenario: A very large page number returns an empty page instead of a server error
@@ -74,13 +77,14 @@ Feature: Plant catalog API
     And the catalog page should be empty
 
   @catalog @224150L @extra @bug @BUG_028
+  # Names that included é can be added to plants but cannot be searched.
   Scenario: Searching for an accented letter returns only plants with that letter
     Given a plant named "Café" exists in the catalog
     When a guest searches the catalog for "é"
     Then the response status code should be 200
     And every plant found should have "é" in its name
 
-  # ---------- Extra search tests ----------
+  # Extra search tests
 
   @catalog @224150L @extra
   Scenario: A guest can find a plant by name

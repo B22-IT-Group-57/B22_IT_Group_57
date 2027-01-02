@@ -16,6 +16,7 @@ Feature: Buy plants and view purchases API
     And the buy details should show the plant's name, price and an available stock of 10
 
   @catalog @224150L @TC_M6_API_08
+    #4.3 Admin cannot access client protected APIs
   Scenario: An admin cannot get the buy details of a plant
     Given a plant with stock 10 exists in the catalog
     When the admin opens the buy details of that plant
