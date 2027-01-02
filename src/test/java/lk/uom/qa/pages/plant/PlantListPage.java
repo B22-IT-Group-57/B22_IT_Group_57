@@ -59,6 +59,9 @@ public class PlantListPage {
     public Locator quantities()            { return table.locator(".quantity-value"); }
     public Locator quantity(long plantId)  { return row(plantId).locator(".quantity-value"); }
     public Locator lowBadge(long plantId)  { return row(plantId).locator(".badge-low"); }
+    public Locator namesWithLowBadge() {
+        return rows().filter(new Locator.FilterOptions().setHas(page.locator(".badge-low"))).locator(".plant-name");
+    }
     public Locator summary()               { return page.getByTestId("list-summary"); }
     public Locator alert()                 { return page.getByTestId("page-alert"); }
     public Locator emptyMessage()          { return page.getByTestId("plants-empty"); }

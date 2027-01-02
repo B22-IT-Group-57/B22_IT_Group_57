@@ -177,6 +177,19 @@ public class PlantUiSteps {
         assertThat(list().lowBadge(id)).hasCount(0);
     }
 
+    @Then("the API should report {string} as low stock, but not {string} or {string}")
+    public void lowStockInApi(String low, String second, String third) {
+        assertLowStock(low, true);
+        assertLowStock(second, false);
+        assertLowStock(third, false);
+    }
+
+    @Then("only the plant {string} should have a Low badge on the plant page")
+    public void onlyLowBadge(String label) {
+        // the whole list is compared, so a wrong badge is named in the failure
+        assertThat(list().namesWithLowBadge()).hasText(new String[] {data.labelled(label).name()});
+    }
+
     @Then("the plants should be listed in the order {string}")
     public void listedInOrder(String labels) {
         assertThat(list().names()).hasText(Arrays.stream(labels.split(", "))
@@ -327,6 +340,12 @@ public class PlantUiSteps {
     private void fill(String name, String categoryLabel, String price, String quantity) {
         data.deleteByNameAfterScenario(name.trim());   // also when the app wrongly accepts it
         form().fill(name, categories.labelled(categoryLabel).id(), price, quantity);
+    }
+
+    private void assertLowStock(String label, boolean expected) {
+        JsonNode plant = data.listed(data.labelled(label));
+        assertTrue(plant.path("lowStock").isBoolean(), "lowStock is missing: " + plant);
+        assertEquals(expected, plant.path("lowStock").asBoolean(), "lowStock of " + label + ": " + plant);
     }
 
     private void assertOnlyRow(String name) {
