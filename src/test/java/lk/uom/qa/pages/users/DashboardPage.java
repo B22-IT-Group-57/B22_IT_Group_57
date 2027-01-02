@@ -15,6 +15,16 @@ public class DashboardPage {
         page.navigate("/admin/dashboard");
     }
 
+    /** The app name in the green bar at the top of every Admin page. */
+    public Locator headerBrand() {
+        return page.locator("header.admin-topbar .navbar-brand");
+    }
+
+    /** The "View users" link at the bottom of the Client Users card. */
+    public Locator viewUsersLink() {
+        return page.getByTestId("dashboard-link-users");
+    }
+
     /** Plants card: plants with a quantity below 5. */
     public Locator lowStock() {
         return page.getByTestId("dashboard-low-stock");
