@@ -54,11 +54,3 @@ Feature: Plant catalog and plant details pages
   Scenario: Opening a plant that does not exist shows Plant not found
     When a guest opens the details page of a plant that does not exist
     Then the page should say "Plant not found"
-
-  # ---------- Extra test (not in the Task 1 document) ----------
-
-  @catalog @224150L @extra
-  Scenario: A guest can search for a plant on the catalog page
-    Given a plant exists in the catalog
-    When a guest searches for that plant on the catalog page
-    Then only that plant is shown

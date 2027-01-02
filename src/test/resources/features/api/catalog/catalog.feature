@@ -83,26 +83,3 @@ Feature: Plant catalog API
     When a guest searches the catalog for "é"
     Then the response status code should be 200
     And every plant found should have "é" in its name
-
-  # Extra search tests
-
-  @catalog @224150L @extra
-  Scenario: A guest can find a plant by name
-    Given a plant exists in the catalog
-    When a guest searches the catalog for that plant
-    Then the response status code should be 200
-    And the response should be successful with message "Plants retrieved successfully"
-    And the search results should contain only that plant
-
-  @catalog @224150L @extra
-  Scenario Outline: A guest can find a plant however the name is typed
-    Given a plant exists in the catalog
-    When a guest searches the catalog with the plant name <typed>
-    Then the response status code should be 200
-    And the search results should contain only that plant
-
-    Examples:
-      | typed               |
-      | "in upper case"     |
-      | "in lower case"     |
-      | "without its start" |

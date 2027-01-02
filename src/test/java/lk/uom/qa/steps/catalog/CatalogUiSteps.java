@@ -80,11 +80,6 @@ public class CatalogUiSteps {
         catalog().buyButton(data.current().id()).click();
     }
 
-    @Then("only that plant is shown")
-    public void onlyThatPlantShown() {
-        assertThat(catalog().plantNames()).hasText(new String[] {data.current().name()});
-    }
-
     @Then("the catalog page should show 12 plants and the summary for page 1")
     public void firstPageShown() {
         int total = data.catalogSize();
