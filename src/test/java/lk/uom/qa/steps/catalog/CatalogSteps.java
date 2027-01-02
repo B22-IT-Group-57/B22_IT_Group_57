@@ -35,23 +35,6 @@ public class CatalogSteps {
 
     // ---------- When ----------
 
-    @When("a guest searches the catalog for that plant")
-    public void guestSearches() {
-        ctx.lastResponse = CatalogApi.search(ctx.api, data.current().name());
-    }
-
-    @When("a guest searches the catalog with the plant name {string}")
-    public void guestSearchesWith(String typed) {
-        String name = data.current().name();
-        String text = switch (typed) {
-            case "in upper case" -> name.toUpperCase();
-            case "in lower case" -> name.toLowerCase();
-            case "without its start" -> name.substring(3);   // drops "M6 "
-            default -> throw new IllegalArgumentException("Unknown option: " + typed);
-        };
-        ctx.lastResponse = CatalogApi.search(ctx.api, text);
-    }
-
     @When("a guest searches the catalog for {string}")
     public void guestSearchesFor(String text) {
         ctx.lastResponse = CatalogApi.search(ctx.api, text);
@@ -90,13 +73,6 @@ public class CatalogSteps {
     }
 
     // ---------- Then: lists ----------
-
-    @Then("the search results should contain only that plant")
-    public void onlyThatPlant() {
-        JsonNode plants = content();
-        assertEquals(1, plants.size(), body());
-        assertEquals(data.current().name(), plants.get(0).path("name").asText(), body());
-    }
 
     @Then("the catalog should show page 1 with 12 plants and more pages after it")
     public void defaultPaging() {

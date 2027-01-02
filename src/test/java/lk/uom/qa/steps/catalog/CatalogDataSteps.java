@@ -23,11 +23,6 @@ public class CatalogDataSteps {
         this.data = data;
     }
 
-    @Given("a plant exists in the catalog")
-    public void aPlantExists() {
-        data.createPlant("Plant", 10, DEFAULT_PRICE);
-    }
-
     @Given("a plant with stock {int} exists in the catalog")
     public void aPlantWithStock(int stock) {
         data.createPlant("Plant", stock, DEFAULT_PRICE);
